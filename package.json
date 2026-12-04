@@ -51,5 +51,8 @@
     "eslint-plugin-custom-elements": "^0.0.8",
     "eslint-plugin-github": "^4.10.1",
     "typescript": "^5.2.2"
+  },
+  "overrides": {
+    "eslint-plugin-escompat": "3.11.6"
   }
 }
