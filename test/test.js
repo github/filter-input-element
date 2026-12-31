@@ -82,6 +82,27 @@ describe('filter-input', function () {
       assert.notOk(emptyState.hidden, 'Empty state should be shown')
     })
 
+    it('cancels pending filtering when disconnected', async function () {
+      input.removeAttribute('autofocus')
+      input.value = 'Hubot'
+      input.dispatchEvent(new Event('input'))
+      filterInput.remove()
+      await new Promise(resolve => setTimeout(resolve, 350))
+
+      assert.isFalse(list.firstElementChild.hidden)
+    })
+
+    it('filters on input after reconnecting', async function () {
+      input.removeAttribute('autofocus')
+      filterInput.remove()
+      document.body.append(filterInput)
+      input.value = 'Hubot'
+      const updated = once('filter-input-updated')
+      input.dispatchEvent(new Event('input'))
+      await updated
+      assert.isTrue(list.firstElementChild.hidden)
+    })
+
     it('does not start filtering again for an unchanged debounced query', async function () {
       input.focus()
       changeValue(input, 'Hubot')
