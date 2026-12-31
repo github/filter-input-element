@@ -14,7 +14,11 @@ export class FilterInputElement extends HTMLElement {
   }
 
   currentQuery: string | null = null
-  debounceInputChange: () => void = debounce(() => filterResults(this, true))
+  #timeout: ReturnType<typeof setTimeout> | undefined
+  debounceInputChange: () => void = () => {
+    clearTimeout(this.#timeout)
+    this.#timeout = setTimeout(() => filterResults(this, true), 300)
+  }
   boundFilterResults: () => void = () => {
     filterResults(this, false)
   }
@@ -43,6 +47,7 @@ export class FilterInputElement extends HTMLElement {
   }
 
   disconnectedCallback() {
+    clearTimeout(this.#timeout)
     const input = this.input
     if (!input) return
 
@@ -146,17 +151,6 @@ function updateNewItem(newItem: HTMLElement, query: string) {
 function toggleBlankslate(container: HTMLElement, force: boolean) {
   const emptyState = container.querySelector('[data-filter-empty-state]')
   if (emptyState instanceof HTMLElement) emptyState.hidden = force
-}
-
-function debounce(callback: () => void) {
-  let timeout: ReturnType<typeof setTimeout>
-  return function () {
-    clearTimeout(timeout)
-    timeout = setTimeout(() => {
-      clearTimeout(timeout)
-      callback()
-    }, 300)
-  }
 }
 
 export default FilterInputElement
